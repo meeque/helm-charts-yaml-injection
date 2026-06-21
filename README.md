@@ -28,10 +28,9 @@ E.g.:
 In a complex **Infrastructure-as-Code (IaC)** landscape, some of the values may come from all sorts of sources.
 Eventually, some of these sources will be controlled by potential attackers, at least to some degree.
 Data from such sources is sometimes called **"tainted data"**.
-Therefore, attackers can use tainted data to **inject attack payloads** into the values that a Helm chart processes.
+Attackers can use tainted data to **inject attack payloads** into the values that a **Helm chart** processes.
 
-On the other hand, Go Templates are **plain text templates**.
-Therefore, **Helm templates are not aware of YAML syntax** at all.
+On the other hand, **Go Templates** are **plain text templates**, and they are **not aware of YAML syntax** at all.
 This allows attackers to inject attack payloads that cause **unintended changes to the generated YAML data**, and ultimately **to managed K8S resources**.
 
 For example, attackers could:
@@ -39,28 +38,23 @@ For example, attackers could:
 * Create pods based on attacker-controlled container images.
 * Run attacker-controlled commands in existing containers.
 * Inject secrets into such containers and leak them over the network.
-* Create new Service Accounts, (Cluster) Roles, and (Cluster)RoleBindings to elevate their privileges.
+* Create new Service Accounts, (Cluster)Roles, and (Cluster)RoleBindings to elevate their privileges.
 * ...
 
-... say goodbye to your K8S cluster!
+**... say goodbye to your K8S cluster!**
 
 
 
 ## Solution
 
-Generally, it is quite simple to write Helm charts that process tainted data securely.
-Simply use proper validation or YAML encoding in the Helm templates.
-See the section about *Writing Secure YAML Templates* in the [Generating YAML Securely](../) documentation of this project.
-That section documents two easy alternative for getting the YAML encoding right.
-
-Have a look at the test Helm charts in this directory to see such YAML encoding in action.
-You can learn more about *Using the Test Helm Charts* in the respective section below.
+It is not difficult to write **Helm charts** that process tainted data securely.
+Simply use proper **validation** or YAML **encoding** in the **Helm templates**.
 
 
 
-### Writing Secure YAML Templates
+### Writing Secure Helm Chart Templates
 
-Based on testing with Helm, I recommend the following encoding techniques for using Go Templates to generate YAML code in a secure manner.
+The following encoding techniques are recommended to generate YAML code in a secure manner:
 
 * Use [**`toYaml`**](https://helm.sh/docs/chart_template_guide/function_list/#type-conversion-functions) and [**`nindent`**](https://masterminds.github.io/sprig/strings.html#nindent):
   ```
@@ -73,12 +67,12 @@ Based on testing with Helm, I recommend the following encoding techniques for us
     ? {{ .key | toYaml | nindent 4 }}
     : {{ .value | toYaml | nindent 4 }}
   ```
-  * This technique works reliably for emitting any kind of data into YAML, including strings, numbers, booleans, objects, arrays, and null.
+  * This technique works reliably for emitting any kind of data into YAML, including strings, numbers, booleans, sequences, mapping, and null.
   * It works securely for strings with line-breaks and special characters.
   * It works for all data types, without the need for explicit type conversion in the template.
   * When emitting multiple pieces of dynamic data into a single string, first concatenate the data, then use `toYaml`/`nindent`.
   * It can be used for emitting dynamic mapping keys using the `?` control character. In theory, this can also be used for collections as mapping keys, but older YAML parsers do not support this.
-  * *Caveat:* Template authors must get the indent size right. Could become a problem when copy&pasting template code around.
+  * *Caveat:* Template authors must get the indent size right! Could become a problem when copy&pasting template code around.
   * *Note:* This technique is similar to the [indenting example](https://helm.sh/docs/chart_template_guide/yaml_techniques/#indenting-and-templates) *YAML Techniques* section of the Helm Chart Template Guide.
     Differences are:
     The example does not use `toYaml` and emits a string value, therefore it adds a preceeding `|` character.
@@ -135,29 +129,29 @@ This project does not contain YAML templates that embedded other data formats ye
 
 ## Responsibilities
 
-So who is responsible for ensuring that Helm charts process tainted data securely?
+So who is responsible for ensuring that **Helm charts** process tainted data securely?
 
 
 
 ### Helm Chart Author Responsibilities
 
 Well, the *Solution* that is described in the previous section must be implemented in the Helm templates that are part of a Helm chart.
-Therefore the **Helm chart owners** (that is the creators and maintainers of a Helm chart, who are also the authors of the contained Helm templates) are **responsible** for ensuring that the Helm charts process tainted data securely.
+Therefore the **Helm chart authors** (that is the creators and maintainers of a Helm chart, who are also the authors of the contained Helm templates) are **responsible** for ensuring that the Helm charts process tainted data securely.
 
-These owners of a Helm chart may be tempted to delegate some of this responsibility to the consumers of the Helm chart.
+Authors may be tempted to delegate some of this responsibility to the consumers of the Helm chart.
 After all, it's the consumers who feed custom values into the Helm chart, and it's the consumers who decide where such data comes from.
 In theory, consumers of a Helm chart could run their own validation or encoding on the custom values, before passing them to Helm.
 
 Unfortunately, consumers of a Helm chart are generally not in a good position to perform such validation or encoding.
 As always, the required validation or encoding is highly context-specific.
-And consumers of a Helm chart cannot foresee how the Helm chart processed the custom values, and how it emits them into YAML.
+And consumers of a Helm chart cannot foresee how the Helm chart processes the custom values, and how it emits them into YAML.
 E.g. encoding and quoting can depend on whether two scalar values are emitted into individual YAML strings, or merged into a single YAML string.
 For values with complex data types (YAML collections, like mappings and sequences), things get even more complicated.
 E.g. a Helm chart consumer cannot foresee whether a contained Helm template emits a complex value as a whole, or iterates over it and emits its contents individually (possibly after manipulating them individually).
 In fact the templates in a Helm chart could process the same custom values in different ways when emitting it into the YAML multiple times.
 
-Someone more eloquent, has summarized the above as: ["Don’t try to sanitize input. Escape output."](https://benhoyt.com/writings/dont-sanitize-do-escape/)
-And in the context of Helm charts, this must be the responsibility of the Helm chart owner.
+Someone as summarized the above as: ["Don’t try to sanitize input. Escape output."](https://benhoyt.com/writings/dont-sanitize-do-escape/)
+And in the context of Helm charts, this must be the responsibility of the Helm chart author.
 
 
 
@@ -165,7 +159,7 @@ And in the context of Helm charts, this must be the responsibility of the Helm c
 
 The above does not mean that **Helm chart consumers** are free of all responsibilities.
 At the very least, consumers should spot-check the templates of 3rd-party Helm charts for proper encoding or validation.
-This is necessary, because as of today, many **Helm chart owners** are not aware that they are responsible for processing tainted data securely – or, they may simply disagree about this notion.
+This is necessary, because as of today, many **Helm chart authors** are not aware that they are responsible for processing tainted data securely – or, they may simply disagree about this notion.
 
 This may not be important when **Helm chart consumers** do not pass any custom values into the Helm chart whatsoever.
 Or, if custom values always come from tightly controlled sources, e.g. the IaC code-base of the Helm chart consumer.
@@ -174,7 +168,7 @@ As IaC projects evolve, such thinks may change, and ultimately some tainted data
 
 When **Helm chart consumers** realize, that they are consuming an insecure Helm chart, they can do several things:
 
-* Ask the Helm chart owners to add proper YAML encoding to their templates.
+* Ask the Helm chart authors to add proper YAML encoding to their templates.
 * Submit a PR that adds proper YAML encoding.
 * Fork the 3rd-party Helm chart and implement proper YAML encoding.
 * Write their own Helm chart that implements proper YAML encoding.
@@ -208,15 +202,6 @@ These compensation measures are merely "defense-in-depth" and don't solve the pr
   E.g. if RBAC rules and polices restrict an attacker to a certain K8S namespace, this may still allow them to create a pod that can send network data to other pods, possibly bypassing authentication mechanisms.
   You can use a service mesh to restrict such data plane network traffic, e.g. [istio](https://istio.io/) with its mTLS side-cars and RBAC rules.
   Obviously, this does not help much, if attackers can take control of K8S resources that govern istio behavior.
-
-
-
-### Further Reading
-
-* [Back to the roots — Securing HELM](https://medium.com/google-cloud/back-to-the-roots-securing-helm-1f08e7c32f84):
-  Mentions "templating injection" as a relevant threat, but does not provide any guidance on YAML encoding or validation.
-  Focuses on other threats, such as hardcoded secrets, vulnerable container images, inadequate access controls, and supply chain attacks.
-  Also contains useful info about additional compensation measures, such as security scan tools.
 
 
 
@@ -272,7 +257,7 @@ helm template --debug test .
 
 
 
-### Security Considerations
+### Test Helm Charts Security Considerations
 
 The Helm charts in this project do not aim to make the target K8S cluster vulnerable.
 Even the vulnerable test charts might be perfectly secure when not used in conjunction with dangerous input values.
