@@ -1,0 +1,18 @@
+{{ if index .Values "enable-templates" "insecure" }}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ .Release.Name }}-insecure-pod"
+  annotations:
+    description: {{ .Values.description }}
+
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: main
+      image: 'debian:stable-slim'
+      command:
+        - sleep
+        - infinity
+{{ end }}

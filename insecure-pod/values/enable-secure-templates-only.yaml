@@ -1,0 +1,3 @@
+enable-templates:
+  insecure: false
+  secure: true

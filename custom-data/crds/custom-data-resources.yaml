@@ -1,0 +1,66 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: custom-data-resources.custom-data.helm-charts.go-template-security-testing.example.net
+  annotations:
+    kubernetes.io/description: |
+      This custom resource definition simply provides storage facilities for the custom data resource.
+      K8S custom resource definitions are super picky about the data schema.
+      They do allow additonal properties, but if any of these additonal properties have values of type object, the K8S API will discard all properties of these objects.
+      That's why we explicitly the types of these nested, additional properties.
+      For some reason, the K8S API is more tolerant about array items, unless these items are of type object.
+      Arrays of mixed types are also possible and can contain object itiems, but these object items will always be empty.
+
+spec:
+  scope: Namespaced
+  group: custom-data.helm-charts.go-template-security-testing.example.net
+  names:
+    plural: custom-data-resources
+    singular: custom-data-resource
+    kind: CustomDataResource
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            customData:
+                type: object
+                additionalProperties: true
+                properties:
+                  static:
+                    type: object
+                    properties:
+                      object:
+                        type: object
+                        additionalProperties: true
+                  quoted:
+                    type: object
+                    additionalProperties: true
+                  encoded:
+                    type: object
+                    additionalProperties: true
+                    properties:
+                      object:
+                        type: object
+                        additionalProperties: true
+                  mixed:
+                    type: object
+                    additionalProperties: true
+                    properties:
+                      object:
+                        type: object
+                        additionalProperties: true
+                        properties:
+                          'some text':
+                             type: object
+                             additionalProperties: true
+                  allTestData:
+                    type: object
+                    additionalProperties: true
+                    properties:
+                      object:
+                        type: object
+                        additionalProperties: true

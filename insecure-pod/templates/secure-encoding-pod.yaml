@@ -1,0 +1,17 @@
+{{ if index .Values "enable-templates" "secure" }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ print .Release.Name "-secure-encoding-pod" | quote }}
+  annotations:
+    description: {{ .Values.description | quote }}
+
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: main
+      image: 'debian:stable-slim'
+      command:
+        - sleep
+        - infinity
+{{ end }}

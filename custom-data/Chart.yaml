@@ -1,0 +1,10 @@
+apiVersion: v2
+name: gotemplates-security-testing-custom-data
+description: |
+  A Helm chart for testing secure YAML generation with a Helm chart template for a custom resource.
+  This chart is designed to be secure against YAML injection, no matter what values are passed to it.
+  That is, the template make sure that all values remain in the intended K8S resource and in the intended part of the YAML tree that describes it.
+  This does not necessarily mean that any hypothetical processor (e.g. a K8S operator) of the custom resource would behave securely for any given values.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

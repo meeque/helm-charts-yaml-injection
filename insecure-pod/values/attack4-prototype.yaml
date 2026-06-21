@@ -1,0 +1,18 @@
+description: |
+  works for me
+  spec:
+    terminationGracePeriodSeconds: 0
+    containers:
+      - name: main
+        image: 'debian:stable-slim'
+        command:
+          - 'bash'
+          - '-c'
+          - |
+            echo works for me
+            sleep infinity
+  ---
+  apiVersion: v1
+  kind: Pod
+  metadata:
+    name: the-fixer

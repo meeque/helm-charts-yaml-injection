@@ -1,0 +1,30 @@
+{{ if index .Values "enable-templates" "secure" }}
+{{ $validationErrors := 0 }}
+
+{{ if not ( regexMatch "^[-_A-Za-z0-9]*$" .Release.Name ) }}
+  {{ $validationErrors = add $validationErrors 1 }}
+{{ end }}
+
+{{ if not ( regexMatch "^[-`~!@#$%^&*+=.,;:'/?<>+~\\d\\w\\s]*$" .Values.description ) }}
+  {{ $validationErrors = add $validationErrors 2 }}
+{{ end }}
+
+{{ if eq $validationErrors 0 }}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ .Release.Name }}-secure-validating-pod"
+  annotations:
+    description: "{{ .Values.description }}"
+
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: main
+      image: 'debian:stable-slim'
+      command:
+        - sleep
+        - infinity
+{{ end }}
+{{ end }}

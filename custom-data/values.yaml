@@ -1,0 +1,39 @@
+testData:
+  string: "some text"
+  number: 42
+  boolean: false
+  nullish: null
+  object:
+    prop1: val1
+    prop2: "val2"
+    string: '!!int this is not an number with a tag handle, just a string '
+    stringWithNumber: "256"
+    stringWithBoolean: "false"
+    stringWithNull: "null"
+    stringAsFloat: !!float "3.14"
+    stringAsInt: !!int '23'
+    stringAsBoolean: !!bool 'true'
+    stringAsNull: !!null ''
+    numberAsString: !!str 42
+    line-breaks: |
+      foo
+      bar
+    "fancy\nname": boring value
+    '日本語': Japanese
+    deutsch: Muskatnuß Herr Müller!
+    français: "Liberté, \xE9galit\u00E9, fraternit\U000000E9"
+    čeština: strč prst skrz krk
+    𒀭𒈾𒊏𒄠: 𓁿
+    quotes: "single 'quotes' and double \"quotes\""
+    attack: "foo\ndata:\n  injected: injected value\n...\n"
+  array:
+    - " \0zero "
+    - "first\nvalue\n"
+    - 2.718
+    - '  ''three''\'
+    - 4
+    - "\"fifth' 'value\""
+    - "numero\t/ six\\"
+    - "/\\value\n7"
+  emptyObject: {}
+  emptyArray: []

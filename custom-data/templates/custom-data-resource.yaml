@@ -1,0 +1,95 @@
+apiVersion: custom-data.helm-charts.go-template-security-testing.example.net/v1
+kind: CustomDataResource
+metadata:
+  name: {{ print .Release.Name "-custom-data-resource" | quote }}
+
+customData:
+
+  # some static YAML, hard-coded into the template
+  static:
+    string: Hello World
+    object:
+      property: value
+    array:
+      - first
+      - second
+
+  # dynamic test data values, quoted individually by the template
+  # this will not break the YAML structure, but it will only work well for scalar values
+  # for collections their Golang string representation will be used instead
+  quoted:
+    string: {{ .Values.testData.string | quote }}
+    number: {{ .Values.testData.number | quote }}
+    boolean: {{ .Values.testData.boolean | quote }}
+    nullish: {{ .Values.testData.nullish | quote }}
+    object: {{ .Values.testData.object | quote }}
+    array: {{ .Values.testData.array | quote }}
+    emptyObject: {{ .Values.testData.emptyObject | quote }}
+    emptyArray: {{ .Values.testData.emptyArray | quote }}
+    unknownValue: {{ .Values.testData.iAmNotHere | quote }}
+    stringWithNumber: !!int {{ .Values.testData.object.stringWithNumber | quote }}
+    stringWithBoolean: !!bool {{ .Values.testData.object.stringWithBoolean | quote }}
+    stringWithNull: !!null {{ .Values.testData.object.stringWithNull | quote }}
+    boring: {{ index .Values.testData.object "fancy\nname" | quote }}
+    deutsch: {{ .Values.testData.object.deutsch | quote }}
+    français: {{ index .Values.testData.object "fran\u00E7ais"  | quote }}
+    "\u010de\u0161tina": {{ index .Values.testData.object "čeština"  | quote }}
+    "\U0001202D\U0001223E\U0001228F\U00012120": {{ index .Values.testData.object "\U0001202D\U0001223E\U0001228F\U00012120"  | quote }}
+    quotes: {{ .Values.testData.object.quotes | quote }}
+    attack: {{ .Values.testData.object.attack | quote }}
+    combined: {{ print "this string contains a string with " .Values.testData.string " and a number " .Values.testData.number | quote }}
+
+  # dynamic test data values, fully encoded with toYaml by the template
+  # this will not break the YAML structure and it works nicely for scalars and collections
+  # however, template authors who use this approach must get the indent right
+  encoded:
+    string: {{ .Values.testData.string | toYaml | nindent 6 }}
+    number: {{ .Values.testData.number | toYaml | nindent 6 }}
+    boolean: {{ .Values.testData.boolean | toYaml | nindent 6 }}
+    nullish: {{ .Values.testData.nullish | toYaml | nindent 6 }}
+    array: {{ .Values.testData.array | toYaml | nindent 6 }}
+    object: {{ .Values.testData.object | toYaml | nindent 6 }}
+    emptyObject: {{ .Values.testData.emptyObject | toYaml | nindent 6 }}
+    emptyArray: {{ .Values.testData.emptyArray | toYaml | nindent 6 }}
+    unknownValue: {{ .Values.testData.iAmNotHere | toYaml | nindent 6 }}
+    stringWithNumber: !!int {{ .Values.testData.object.stringWithNumber | toYaml | nindent 6 }}
+    stringWithBoolean: !!bool {{ .Values.testData.object.stringWithBoolean | toYaml | nindent 6 }}
+    stringWithNull: !!null {{ .Values.testData.object.stringWithNull | toYaml | nindent 6 }}
+    boring: {{ index .Values.testData.object "fancy\nname" | toYaml | nindent 6 }}
+    deutsch: {{ .Values.testData.object.deutsch | toYaml | nindent 6 }}
+    français: {{ index .Values.testData.object "fran\u00E7ais"  | toYaml | nindent 6 }}
+    "\u010de\u0161tina": {{ index .Values.testData.object "čeština"  | toYaml | nindent 6 }}
+    "\U0001202D\U0001223E\U0001228F\U00012120": {{ index .Values.testData.object "\U0001202D\U0001223E\U0001228F\U00012120"  | toYaml | nindent 6 }}
+    quotes: {{ .Values.testData.object.quotes | toYaml | nindent 6 }}
+    attack: {{ .Values.testData.object.attack | toYaml | nindent 6 }}
+    combined: {{ print "this string contains a string with " .Values.testData.string " and a number " .Values.testData.number | toYaml | nindent 6 }}
+
+  mixed:
+    array:
+      - this is a static array entry, but the following entries are based on dynamic test data
+      - {{ index .Values.testData.array 3 | toYaml | nindent 8 }}
+      - {{ .Values.testData.object.prop2 | toYaml | nindent 8 }}
+      - {{ .Values.testData.string | quote }}
+      - !!int {{ .Values.testData.object.stringWithNumber | quote }}
+      - {{ .Values.testData.object.quotes | toYaml | nindent 8 }}
+      - {{ .Values.testData.object.attack | toYaml | nindent 8 }}
+      - {{ .Values.testData.array | toYaml | nindent 8 }}
+      - {{ .Values.testData.object | toYaml | nindent 8 }}
+
+    object:
+      'this is a static property name': 'but the following properties have names and values based on dynamic test data'
+      {{ .Values.testData.number | quote }}: {{ .Values.testData.array | toYaml | nindent 8 }}
+      {{ .Values.testData.string | quote }}: {{ .Values.testData.object | toYaml | nindent 8 }}
+      {{ .Values.testData.object.quotes | quote }}: {{ .Values.testData.object.attack | toYaml | nindent 8 }}
+      {{ .Values.testData.object.attack | quote }}: {{ .Values.testData.object.quotes | toYaml | nindent 8 }}
+      ? {{ index .Values.testData.object "line-breaks" | toYaml | nindent 8 }}
+      : {{ .Values.testData.emptyArray | toYaml | nindent 8 }}
+
+  # just copy over all test data again, encoded with toYaml
+  allTestData: {{ .Values.testData | toYaml | nindent 4 }}
+
+  # just copy over all test data again, encoded with toJson
+  allTestDataJson: {{ .Values.testData | toJson }}
+
+  # just copy over all test data again, encoded with toPrettyJson
+  allTestDataPrettyJson: {{ .Values.testData | toPrettyJson }}

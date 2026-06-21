@@ -1,0 +1,13 @@
+description: |
+  behind enemy lines
+  spec:
+    terminationGracePeriodSeconds: 0
+    containers:
+      - name: main
+        image: 'debian:stable-slim'
+        command:
+          - 'bash'
+          - '-c'
+          - |
+            echo behind enemy lines
+            sleep infinity

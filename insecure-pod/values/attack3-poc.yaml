@@ -1,0 +1,14 @@
+description: |
+  Unlocked
+  spec:
+    terminationGracePeriodSeconds: 0
+    containers:
+      - name: main
+        image: 'debian:stable-slim'
+        command:
+          - 'bash'
+          - '-c'
+          - |
+            echo unlocked
+            sleep infinity
+  ...

@@ -1,0 +1,14 @@
+description: |
+  the usual suspects
+  spec:
+    terminationGracePeriodSeconds: 0
+    containers:
+      - name: main
+        image: 'debian:stable-slim'
+        command:
+          - 'bash'
+          - '-c'
+          - |
+            the usual suspects
+            sleep infinity
+  ---

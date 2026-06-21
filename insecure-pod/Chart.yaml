@@ -1,0 +1,8 @@
+apiVersion: v2
+name: gotemplates-security-testing-insecure-pod
+description: |
+  A Helm Chart for testing secure YAML generation with Chart Templates for K8S pods.
+  Some of these templates are secure, while others are vulnerable to YAML injection.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
