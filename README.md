@@ -67,7 +67,7 @@ Use a combination of the [**`toYaml`**](https://helm.sh/docs/chart_template_guid
 {{ .value | toYaml }}
 sequence:
   - {{ .value | toYaml | nindent 4 }}
-  - {{ print "static text" .otherValue "more static text" .yetAnotherValue | toYaml | nindent 4 }}
+  - {{ print "static text " .value " more static text " .otherValue | toYaml | nindent 4 }}
 mapping:
   key: {{ .value | toYaml | nindent 4 }}
   ? {{ .key | toYaml | nindent 4 }}
@@ -103,7 +103,7 @@ sequence:
   - !!int {{ .integerValue | quote }}
   - !!float {{ .floatValue | quote }}
   - !!bool {{ .boolValue | quote }}
-  - {{ print "static text" .otherValue "more static text" .yetAnotherValue | quote }}
+  - {{ print "static text " .value " more static text " .otherValue | quote }}
 mapping:
   key: {{ .value | quote }}
   {{ .key | quote }}: {{ .value | quote }}
