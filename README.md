@@ -54,54 +54,77 @@ Simply use proper **validation** or YAML **encoding** in the **Helm templates**.
 
 ### Writing Secure Helm Chart Templates
 
-The following encoding techniques are recommended to generate YAML code in a secure manner:
+The following encoding techniques are recommended to generate YAML code in a secure manner.
+If used correctly, either of these techniques can be used to generate YAML securely.
+Both techniques can also be combined, e.g. by using `toYaml`/`nindent` for mappings and `quote` for strings.
 
-* Use [**`toYaml`**](https://helm.sh/docs/chart_template_guide/function_list/#type-conversion-functions) and [**`nindent`**](https://masterminds.github.io/sprig/strings.html#nindent):
-  ```
-  {{ .value | toYaml }}
-  sequence:
-    - {{ .value | toYaml | nindent 4 }}
-    - {{ print "static text" .otherValue "more static text" .yetAnotherValue | toYaml | nindent 4 }}
-  mapping:
-    key: {{ .value | toYaml | nindent 4 }}
-    ? {{ .key | toYaml | nindent 4 }}
-    : {{ .value | toYaml | nindent 4 }}
-  ```
-  * This technique works reliably for emitting any kind of data into YAML, including strings, numbers, booleans, sequences, mapping, and null.
-  * It works securely for strings with line-breaks and special characters.
-  * It works for all data types, without the need for explicit type conversion in the template.
-  * When emitting multiple pieces of dynamic data into a single string, first concatenate the data, then use `toYaml`/`nindent`.
-  * It can be used for emitting dynamic mapping keys using the `?` control character. In theory, this can also be used for collections as mapping keys, but older YAML parsers do not support this.
-  * *Caveat:* Template authors must get the indent size right! Could become a problem when copy&pasting template code around.
-  * *Note:* This technique is similar to the [indenting example](https://helm.sh/docs/chart_template_guide/yaml_techniques/#indenting-and-templates) *YAML Techniques* section of the Helm Chart Template Guide.
-    Differences are:
-    The example does not use `toYaml` and emits a string value, therefore it adds a preceeding `|` character.
-    The example uses `indent` rather than `nindent` but adds a preceeding linebreak.
 
-* Use [**`quote`**](https://masterminds.github.io/sprig/strings.html#quote-and-squote):
-  ```
-  sequence:
-    - {{ .value | quote }}
-    - !!int {{ .integerValue | quote }}
-    - !!float {{ .floatValue | quote }}
-    - !!bool {{ .boolValue | quote }}
-    - {{ print "static text" .otherValue "more static text" .yetAnotherValue | quote }}
-  mapping:
-    key: {{ .value | quote }}
-    {{ .key | quote }}: {{ .value | quote }}
-  ```
-  * This works reliably for emitting scalar values, like strings and numbers.
-  * It is more concise, more convenient, and more robust to template code changes, as compared to `toYaml`/`nindent`.
-  * When emitting multiple pieces of dynamic data into a single string, first concatenate the data, then use `quote`.
-  * It works for numbers, booleans, and null as-is, if the consuming application automatically converts between strings, numbers, booleans, and null.
-  * If the consuming application is picky about numbers and booleans, explicit YAML type conversion with `!!int`, `!!float`, or `!!bool` should be used.
-  * If the consuming application is picky about null values, conditional template logic may be necessary.
-  * It may not work as expected when emitting objects and arrays, which Golang will convert to strings first. But even in this situation the emitted data will not break the structure of the YAML, as defined by the template.
-  * *Warning:* Do *not* put your own quotes or other non-whitespace characters around the emitted data!
-  * *Note:* This technique is used throughout the [Functions and Pipelines](https://helm.sh/docs/chart_template_guide/functions_and_pipelines/) section of the Helm Chart Template Guide.
+#### Technique A: `toYaml` and `nindent`
 
-If used correctly, either of the above techniques can be used to generate YAML securely.
-Both techniques can also be combined, e.g. by using `quote` for a mapping key and `toYaml`/`nindent` for the mapping value.
+Use a combination of the [**`toYaml`**](https://helm.sh/docs/chart_template_guide/function_list/#type-conversion-functions) and [**`nindent`**](https://masterminds.github.io/sprig/strings.html#nindent) functions:
+
+```
+{{ .value | toYaml }}
+sequence:
+  - {{ .value | toYaml | nindent 4 }}
+  - {{ print "static text" .otherValue "more static text" .yetAnotherValue | toYaml | nindent 4 }}
+mapping:
+  key: {{ .value | toYaml | nindent 4 }}
+  ? {{ .key | toYaml | nindent 4 }}
+  : {{ .value | toYaml | nindent 4 }}
+```
+
+**Benefits:**
+
+* Works reliably for emitting any kind of data into YAML, including strings, numbers, booleans, sequences, mappings, and null.
+* Works securely for strings with line-breaks and special characters.
+* Works for all data types, without the need for explicit type conversion in the template.
+* Can be used for emitting dynamic mapping keys using the `?` control character. (In theory, this can also be used for collections as mapping keys, but older YAML parsers do not support this.)
+
+**Drawbacks:**
+
+* To emit multiple pieces of dynamic data into a single string, these must be concatenated before being passed to `toYaml`/`nindent`.
+* Prone to errors regarding indent size must! In particular when copy&pasting template code around.
+* Less concise, as compared to technique B.
+
+*Note:*
+This technique is similar to the [indenting example](https://helm.sh/docs/chart_template_guide/yaml_techniques/#indenting-and-templates) *YAML Techniques* section of the Helm Chart Template Guide.
+Differences are:
+The example there does not use `toYaml` and emits a string value, therefore it adds a preceeding `|` character.
+The example there uses `indent` rather than `nindent` but adds a preceeding linebreak.
+
+#### Technique B: `quote`
+
+Use the [**`quote`**](https://masterminds.github.io/sprig/strings.html#quote-and-squote) function, which adds surrounding double-quotes and adds appropriate escaping for double-quotes YAML strings:
+
+```
+sequence:
+  - {{ .value | quote }}
+  - !!int {{ .integerValue | quote }}
+  - !!float {{ .floatValue | quote }}
+  - !!bool {{ .boolValue | quote }}
+  - {{ print "static text" .otherValue "more static text" .yetAnotherValue | quote }}
+mapping:
+  key: {{ .value | quote }}
+  {{ .key | quote }}: {{ .value | quote }}
+```
+
+**Benefits:**
+
+* Works reliably for emitting scalar values, like strings and numbers.
+* Is more concise, more convenient, and more robust to changes, as compared to technique A.
+* Works for numbers, booleans, and null as-is, if the consuming application automatically converts between strings, numbers, booleans, and null.
+
+**Drawbacks:**
+
+* Since the `quote` function already adds quotes, surrounding quotes in the template itself would break things.
+* To emit multiple pieces of dynamic data into a single string, these must be concatenated before being passed to `quote`.
+* If the consuming application is picky about numbers and booleans, explicit YAML type conversion with `!!int`, `!!float`, or `!!bool` must be used.
+* If the consuming application is picky about null values, additional template logic may be necessary.
+* Does not work when emitting sequences and mappings. Because Golang will convert these to strings first, using a custom format that is not compatible with YAML notation.
+
+*Note:*
+This technique is used throughout the [Functions and Pipelines](https://helm.sh/docs/chart_template_guide/functions_and_pipelines/) section of the Helm Chart Template Guide.
 
 
 
