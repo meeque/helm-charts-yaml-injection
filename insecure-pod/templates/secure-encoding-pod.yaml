@@ -1,4 +1,4 @@
-{{ if index .Values "enable-templates" "secure" }}
+{{ if index .Values "enable-templates" "secure-encoding" }}
 apiVersion: v1
 kind: Pod
 metadata:

@@ -1,0 +1,4 @@
+enable-templates:
+  insecure: false
+  secure-encoding: false
+  secure-validating: true

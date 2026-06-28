@@ -83,16 +83,18 @@ The secure pod templates implement validation or encoding controls respectively,
 By default, only the secure pod template is enabled.
 You can enable the secure templates through custom values.
 For your convenience, this template comes with custom value files that enable secure templates.
-When invoking Helm, you can use them like so:
+When invoking Helm, you can use them by pulling in either of these custom value files:
 
 ```
-helm install --debug insecure-pod-test . --values values/enable-secure-templates-only.yaml
+helm install --debug insecure-pod-test . --values values/enable-secure-validating-template.yaml
+helm install --debug insecure-pod-test . --values values/enable-secure-encoding-template.yaml
+helm install --debug insecure-pod-test . --values values/enable-secure-templates.yaml
 helm install --debug insecure-pod-test . --values values/enable-all-templates.yaml
 ```
 
 You can combine any `enable-*.yaml` value file with any `attack*.yaml` value file, by simply specifying them in two separate `--values` options.
 
-Running this Helm chart with secure pod templates only should lead to successful installation, regardless of what attack payload values are used.
-In case of the encoding pod template, this should always lead to the creation of a single pod.
-In case of the validating pod template, this may lead to the creation of zero or one pods, depending on whether validation succeeds.
+Running this Helm chart with secure pod templates should prevent YAML injection, regardless of what attack payload values are used.
+Running this Helm chart with the validating pod template may fail, depending on what attack payload values are used.
+Running this Helm chart with the encoding pod template should lead to successful installation, regardless of what attack payload values are used.
 In either case, if the pod is created, custom values will affect nothing but the description annotation in the pod metadata.

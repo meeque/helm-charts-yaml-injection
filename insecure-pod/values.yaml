@@ -2,4 +2,5 @@ description: "This is just a harmless description text."
 
 enable-templates:
   insecure: true
-  secure: false
+  secure-encoding: false
+  secure-validating: false
